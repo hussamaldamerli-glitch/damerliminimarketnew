@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ميني ماركت دامرلي</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}body{margin:0;background:#09090b;color:#fff;padding-bottom:95px}
+header{background:#131317;border-bottom:1px solid #d4af37;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+h1{margin:0;font-size:1.15rem;color:#d4af37}.sync{font-size:.7rem;color:#10b981;margin-top:2px}
+.wrap{max-width:550px;margin:auto;padding:14px}.box{background:#131317;border:1px solid #d4af3744;border-radius:14px;padding:12px;margin-bottom:14px}
+.stitle{color:#d4af37;font-weight:bold;margin:14px 0 8px}.row{display:flex;gap:8px}
+input,textarea{width:100%;background:#1c1c22;border:1px solid #d4af3755;color:#fff;padding:10px;border-radius:9px;outline:none}
+button{background:#d4af37;color:#000;border:none;padding:10px 14px;border-radius:9px;font-weight:bold;cursor:pointer;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{background:#131317;border:1px solid #d4af3744;border-radius:14px;padding:12px;text-align:center}
+.price{color:#d4af37;font-weight:bold;margin:8px 0}.bar{position:fixed;bottom:10px;left:12px;right:12px;max-width:530px;margin:auto;background:#d4af37;color:#000;padding:12px 16px;border-radius:14px;display:flex;justify-content:space-between;font-weight:bold;cursor:pointer;z-index:20}
+.modal{display:none;position:fixed;inset:0;background:#000d;align-items:center;justify-content:center;padding:16px;z-index:30}.modal.open{display:flex}
+.mcont{background:#131317;border:1px solid #d4af37;border-radius:16px;width:100%;max-width:450px;padding:16px;max-height:88vh;overflow-y:auto}
+.item{display:flex;justify-content:space-between;align-items:center;background:#1c1c22;padding:8px 10px;border-radius:8px;margin-bottom:6px}
+.del{background:#ef4444;color:#fff;padding:4px 8px;font-size:.8rem}.wa{width:100%;background:#25D366;color:#000;padding:13px;font-size:1rem;margin-top:10px}
+</style>
+</head>
+<body>
+<header><div><h1>🟡 ميني ماركت دامرلي</h1><div class="sync" id="syncSt">● وضع التخزين المحلي</div></div><button onclick="openM('adm')">⚙️ الإدارة</button></header>
+<div class="wrap">
+<div class="box"><div style="display:flex;justify-content:space-between;font-size:.9rem"><span id="rTxt">أضف بـ 50,000 ل.س لتوصيل مجاني</span><b id="rPct" style="color:#d4af37">0%</b></div></div>
+<div class="stitle">🔥 العروض</div><div class="grid" id="grid"></div>
+<div class="stitle">🛒 طلب غرض من الماركت</div><div class="box row"><input id="cIn" placeholder="اكتب الغرض والكمية..."><button onclick="addT('cIn','')">+ إضافة</button></div>
+<div class="stitle">🛵 طلب خارجي سريع</div><div class="box row"><input id="eIn" placeholder="صيدلية، مخبز، مطعم..."><button onclick="addT('eIn','🛵 خارجي: ')">+ طلب</button></div>
+<div class="stitle">💬 الشكاوى والاقتراحات</div><div class="box row"><input id="iIn" placeholder="اكتب شكواك أو اقتراحك للإدارة..."><button style="background:#16a34a;color:#fff" onclick="sendInq()">واتساب</button></div>
+</div>
+<div class="bar" onclick="openCart()"><span>🛍️ السلة (<span id="cnt">0</span>)</span><span id="tot">0 ل.س ⬅️ إتمام الطلب</span></div>
+<div class="modal" id="crt"><div class="mcont"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><b style="color:#d4af37">مراجعة الطلب</b><button onclick="closeM('crt')">✕</button></div><div id="clist"></div><input id="un" placeholder="الاسم الكريم *" style="margin:8px 0"><input id="ua" placeholder="العنوان بالتفصيل *" style="margin-bottom:8px"><textarea id="unt" placeholder="ملاحظات (اختياري)"></textarea><button class="wa" onclick="sendWA()">📲 إرسال الطلب عبر واتساب</button></div></div>
+<div class="modal" id="adm"><div class="mcont"><div style="display:flex;justify-content:space-between;margin-bottom:10px"><b style="color:#d4af37">⚙️ الإدارة والسحابة (1234)</b><button onclick="closeM('adm')">✕</button></div><div id="alog"><input type="password" id="ap" placeholder="رمز المرور"><button style="width:100%;margin-top:8px" onclick="chk()">دخول</button></div><div id="apan" style="display:none"><div class="box"><input id="curl" placeholder="رابط الذاكرة السحابية (Firebase)" style="margin-bottom:6px"><button style="width:100%" onclick="saveCloud()">☁️ حفظ وربط السحابة</button></div><input id="nn" placeholder="اسم العرض" style="margin-bottom:6px"><input type="number" id="np" placeholder="السعر" style="margin-bottom:6px"><button style="width:100%" onclick="addO()">+ إضافة عرض</button><div id="alist" style="margin-top:10px"></div></div></div></div>
+<script>
+const WA="963950002131",T=50000;
+let url=localStorage.getItem("dm_u")||"",offs=JSON.parse(localStorage.getItem("dm_o"))||[{id:1,n:"عرض الفطور الملكي",p:35000},{id:2,n:"طرد منظفات المنزل",p:65000},{id:3,n:"قهوة دامرلي 500غ",p:42000},{id:4,n:"سلة الضيافة الفاخرة",p:55000}],cart=[];
+function saveCloud(){url=document.getElementById("curl").value.trim().replace(/\/$/,"");localStorage.setItem("dm_u",url);if(url){syncSave();alert("✅ تم ربط السحابة!");syncLoad()}else document.getElementById("syncSt").textContent="● وضع التخزين المحلي"}
+async function syncLoad(){if(!url)return;try{let r=await fetch(url+"/offers.json"),d=await r.json();if(d&&Array.isArray(d)){offs=d;localStorage.setItem("dm_o",JSON.stringify(offs));ren()}document.getElementById("syncSt").textContent="● مزامنة سحابية نشطة"}catch(e){document.getElementById("syncSt").textContent="● خطأ في السحابة"}}
+async function syncSave(){localStorage.setItem("dm_o",JSON.stringify(offs));if(!url)return;try{await fetch(url+"/offers.json",{method:"PUT",body:JSON.stringify(offs)})}catch(e){}}
+function ren(){document.getElementById("grid").innerHTML=offs.map(o=>`<div class="card"><b>${o.n}</b><div class="price">${Number(o.p).toLocaleString()} ل.س</div><button onclick="addO2C(${o.id})">+ أضف للسلة</button></div>`).join("")}
+function addO2C(id){let o=offs.find(x=>x.id===id),c=cart.find(x=>x.id===id);c?c.q++:cart.push({id:o.id,n:o.n,p:Number(o.p),q:1});upd()}
+function addT(el,pre){let v=document.getElementById(el).value.trim();if(!v)return alert("اكتب الطلب أولاً");cart.push({id:Date.now(),n:pre+v,p:0,q:1});document.getElementById(el).value="";upd();alert("✅ أُضيف للسلة")}
+function upd(){let q=cart.reduce((s,x)=>s+x.q,0),p=cart.reduce((s,x)=>s+x.p*x.q,0);document.getElementById("cnt").textContent=q;document.getElementById("tot").textContent=p.toLocaleString()+" ل.س ⬅️ إتمام الطلب";let pct=Math.min(100,Math.round(p/T*100));document.getElementById("rPct").textContent=pct+"%";document.getElementById("rTxt").textContent=p>=T?"🎉 مبروك! حصلت على توصيل مجاني":`باقي ${(T-p).toLocaleString()} ل.س للتوصيل المجاني`}
+function openM(id){document.getElementById(id).classList.add("open")}function closeM(id){document.getElementById(id).classList.remove("open")}
+function openCart(){document.getElementById("clist").innerHTML=cart.length?cart.map((x,i)=>`<div class="item"><span>${x.n} (${x.q})</span><button class="del" onclick="cart.splice(${i},1);upd();openCart()">حذف</button></div>`).join(""):"السلة فارغة";openM("crt")}
+function sendWA(){if(!cart.length)return alert("السلة فارغة");let n=document.getElementById("un").value.trim(),a=document.getElementById("ua").value.trim(),nt=document.getElementById("unt").value.trim();if(!n||!a)return alert("أدخل الاسم والعنوان");let tot=0,m=`🛍️ *طلب ميني ماركت دامرلي*\n👤 ${n}\n📍 ${a}\n${nt?"📝 "+nt+"\n":""}---\n`;cart.forEach((x,i)=>{let s=x.p*x.q;tot+=s;m+=`${i+1}. ${x.n} (${x.q})${s?" = "+s.toLocaleString()+" ل.س":""}\n`});m+=`---\n💰 المجموع: ${tot.toLocaleString()} ل.س`;window.open("https://wa.me"+WA+"?text="+encodeURIComponent(m),"_blank")}
+function sendInq(){let v=document.getElementById("iIn").value.trim();if(!v)return alert("اكتب شكواك أو اقتراحك");window.open("https://wa.me"+WA+"?text="+encodeURIComponent("💬 *شكوى / اقتراح - ميني ماركت دامرلي*\n"+v),"_blank")}
+function chk(){if(document.getElementById("ap").value==="1234"){document.getElementById("alog").style.display="none";document.getElementById("apan").style.display="block";document.getElementById("curl").value=url;renA()}else alert("رمز خاطئ")}
+function renA(){document.getElementById("alist").innerHTML=offs.map((o,i)=>`<div class="item"><span>${o.n} - ${o.p}</span><button class="del" onclick="offs.splice(${i},1);syncSave();ren();renA()">حذف</button></div>`).join("")}
+function addO(){let n=document.getElementById("nn").value.trim(),p=Number(document.getElementById("np").value);if(!n||!p)return alert("أدخل الاسم والسعر");offs.push({id:Date.now(),n,p});syncSave();ren();renA();document.getElementById("nn").value="";document.getElementById("np").value=""}
+ren();upd();syncLoad();
+</script>
+</body>
+</html>
